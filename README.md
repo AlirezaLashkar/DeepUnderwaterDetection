@@ -91,7 +91,7 @@ Implemented in [`Augmentation and Dataloader.ipynb`](Augmentation%20and%20Datalo
 
 | Augmentation | Implementation Details | Bounding Box Handling |
 | :--- | :--- | :--- |
-| **Affine Rotation** | Random angle with `cv2.BORDER_REFLECT` to avoid black border artifacts | Transforms all 4 box corners via rotation matrix $M$ and recomputes tight clipped AABB |
+| **Affine Rotation** | Random angle with `cv2.BORDER_REFLECT` to avoid black border artifacts | Transforms all 4 box corners via rotation matrix `M` and recomputes tight clipped AABB |
 | **Random Crop & Resize** | Zooms into a random sub-window (`crop_factor_range`) | Clips boxes to crop bounds, rescales coordinates, drops zero-area boxes |
 | **Mosaic (4-in-1)** | Tiles 4 random images into `1024×1024` quadrants | Rescales & clips boxes per quadrant; filters tiny boxes (`w, h ≤ 0.01`) |
 | **Blur** | `gaussian`, directional `motion`, and `median` kernels (odd sizes) | Preserved |
@@ -136,7 +136,7 @@ All core detection blocks in [`fastRCNN_final.ipynb`](fastRCNN_final.ipynb) are 
 2. **Region Proposal Network (`RPNnet`) & `AnchorUtils`:**
    - **Anchors:** 9 anchors per feature-map cell (`scales = [32, 128, 256]`, `ratios = [0.5, 1.0, 2.0]`).
    - **GIoU-Based Label Assignment:** Uses Generalized IoU (`box_giou_batch`, `pos_iou_thresh = 0.7`, `neg_iou_thresh = 0.3`) with balanced per-image sampling (`batch_size_per_image = 256`, `pos_fraction = 0.5`) to combat extreme water-background dominance.
-   - **Multi-Task RPN Loss:** Objectness `CrossEntropyLoss` + bounding-box offset `SmoothL1Loss` ($\beta = 1/9$).
+   - **Multi-Task RPN Loss:** Objectness `CrossEntropyLoss` + bounding-box offset `SmoothL1Loss` (`β = 1/9`).
    - **Pure-PyTorch NMS (`nms`):** Filters proposals (`w, h > 8`), clips to image bounds, and applies greedy IoU suppression (`train_pre_nms_topk = 12000`, `train_post_nms_topk = 2000`, `test_pre_nms_topk = 1000`, `test_post_nms_topk = 300`, `nms_thresh = 0.7`, `pred_nms_thresh = 0.3`).
 
 <p align="center">
@@ -145,7 +145,7 @@ All core detection blocks in [`fastRCNN_final.ipynb`](fastRCNN_final.ipynb) are 
 
 3. **Detection Head (`ROINet`) & Differentiable ROI Align:**
    - **Custom `roi_align`:** Hand-implemented bilinear spatial sampling (`pool_size = 7`) via `torch.nn.functional.grid_sample(..., align_corners=True)`, ensuring smooth gradient flow back to the backbone without external compiled extensions.
-   - **Proposal Sampling & Classification:** Appends ground-truth boxes during training, samples up to `32` foreground ($\text{IoU} \ge 0.5$) and `128` total ROIs per image, and passes flattened `512 × 7 × 7` features through `fc1 → fc2` (`fc_hidden = 1024`) to predict `(num_classes + 1)` class logits and class-specific `num_classes × 4` bounding-box refinements.
+   - **Proposal Sampling & Classification:** Appends ground-truth boxes during training, samples up to `32` foreground (`IoU ≥ 0.5`) and `128` total ROIs per image, and passes flattened `512 × 7 × 7` features through `fc1 → fc2` (`fc_hidden = 1024`) to predict `(num_classes + 1)` class logits and class-specific `num_classes × 4` bounding-box refinements.
 
 ---
 
