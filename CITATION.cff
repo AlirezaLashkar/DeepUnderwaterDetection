@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "DeepUnderwaterDetection: Two-Stage Faster R-CNN from Scratch in Pure PyTorch"
+message: "If you use this code or notebooks, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: Alireza
+    family-names: Lashkarbolooki
+    email: alireza.lashkarbolooki.99@sharif.edu
+    affiliation: "Sharif University of Technology"
+repository-code: "https://github.com/AlirezaLashkar/DeepUnderwaterDetection"
+url: "https://alirezalashkar.github.io/"
+license: MIT
+keywords:
+  - computer-vision
+  - object-detection
+  - faster-rcnn
+  - pytorch
+  - underwater-imagery
+  - from-scratch
+year: 2026
